@@ -1,6 +1,6 @@
 const mk=(w,h)=>typeof document==='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});
 const KEYS=['Exposure','Contrast','Brightness','Saturation','Warmth','Highlights','Shadows','Sharpness','Vignette'];
-function draw2(img,e,max){
+function draw0(img,e,max){
   const turn=e.rot%2,W=turn?img.height:img.width,H=turn?img.width:img.height,ratio=e.crop==='Original'?W/H:{'1:1':1,'16:9':16/9,'4:3':4/3}[e.crop];
   let cw=W,ch=H;if(W/H>ratio)cw=H*ratio;else ch=W/ratio;
   if(e.zoom){cw*=1-e.zoom/100;ch*=1-e.zoom/100}
@@ -20,6 +20,12 @@ function draw2(img,e,max){
   x.putImageData(im,0,0);return c;
 }
 
+function draw2(img,e,max){
+  const b=e.box;if(!b)return draw0(img,e,max);
+  const g=draw0(img,{...e,v:{}},Math.min(8192,max/Math.max(b.w,b.h))),c=mk(Math.max(1,Math.round(g.width*b.w)),Math.max(1,Math.round(g.height*b.h)));
+  c.getContext('2d').drawImage(g,b.x*g.width,b.y*g.height,c.width,c.height,0,0,c.width,c.height);
+  return draw0(c,{v:e.v,rot:0,crop:'Original'},max);
+}
 let bmId,bm;
 async function work({id,blob,e,max,type,quality}){
   let b=id&&id===bmId?bm:await createImageBitmap(blob);
