@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Photos</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css"></head><body>
+<title>Photos</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui.css"></head><body>
 <header><div><h1 id="title">Library</h1><small id="sub">Loading</small></div>
 <div class="acts"><button id="back" hidden>Back</button><button id="theme">Theme</button><button id="shape">Fit</button><button id="zoom">Zoom</button><button id="sel">Select</button><button id="backup">Back up</button><label class="btn">Restore<input id="restore" type="file" hidden></label><button id="dir">Folder</button><label class="btn">Import<input id="file" type="file" multiple accept="image/*,video/*,.heic,.heif" hidden></label></div>
 <input id="q" type="search" placeholder="Name, month, caption, tag, album, video" hidden></header>
@@ -13,4 +13,4 @@
 <div class="top"><button id="close">Done</button><span id="when"></span><button id="info">Info</button></div>
 <div class="bot"><button id="vshare">Share</button><button id="vedit">Edit</button><button id="vfav">Favorite</button><button id="vdel">Delete</button><button id="vrest" hidden>Restore</button></div>
 <section id="sheet" class="glass" hidden><dl id="meta"></dl><label>Caption<input id="cap"></label><label>Tags, comma separated<input id="tags"></label></section></div>
-<script src="app.js"></script><script src="render.js"></script><script src="more.js"></script><script src="fix.js"></script><script src="dates.js"></script></body></html>
+<script src="app.js"></script><script src="render.js"></script><script src="more.js"></script><script src="fix.js"></script><script src="dates.js"></script><script src="ui.js"></script></body></html>
