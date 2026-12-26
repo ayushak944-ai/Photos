@@ -3,7 +3,12 @@ let db,all=[],list=[],rows=[],tab='lib',group='a',folder=null,cols=3,picked=new 
 const urls=new Map,els=new Map;
 const req=r=>new Promise((y,n)=>{r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
 const store=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
-const save=p=>req(store('originals','readwrite').put(p));
+const sigs=new Map,sig=p=>[p.out?.size,p.view?.size,p.preview?.size].join();
+const save=async p=>{
+  if(sigs.get(p.id)!==sig(p)){await req(store('originals','readwrite').put(p));sigs.set(p.id,sig(p))}
+  const m={};for(const k of['name','date','from','dv','tv','w','h','albums','fav','hidden','deletedAt','caption','tags','edit','checked','pk'])m[k]=p[k];
+  await req(store('thumbnails','readwrite').put({id:'m:'+p.id,m}));
+};
 const month=d=>new Date(d).toLocaleDateString('en',{month:'long',year:'numeric'});
 
 async function init(){
@@ -11,12 +16,14 @@ async function init(){
   o.onupgradeneeded=()=>['originals','thumbnails'].forEach(s=>o.result.createObjectStore(s,{keyPath:'id'}));
   db=await req(o);
   all=await req(store('originals').getAll());
+  const map=new Map(all.map(p=>[p.id,p]));all.forEach(p=>sigs.set(p.id,sig(p)));
+  for(const o of await req(store('thumbnails').getAll(IDBKeyRange.bound('m:','m;')))){const p=map.get(o.id.slice(2));if(p)Object.assign(p,o.m)}
   for(const p of all.filter(p=>p.deletedAt&&Date.now()-p.deletedAt>30*DAY))await destroy(p);
   navigator.storage?.persist?.();
   refresh();
 }
 async function destroy(p){
-  await req(store('originals','readwrite').delete(p.id));await req(store('thumbnails','readwrite').delete(p.id));
+  await req(store('originals','readwrite').delete(p.id));await req(store('thumbnails','readwrite').delete(p.id));await req(store('thumbnails','readwrite').delete('m:'+p.id));
   all=all.filter(x=>x!==p);
 }
 async function thumb(file){
@@ -771,23 +778,23 @@ const add3=add;add=async files=>{
 
 async function frame(blob){
   const v=document.createElement('video'),u=URL.createObjectURL(blob),ev=n=>new Promise((y,no)=>{v['on'+n]=y;v.onerror=no;setTimeout(no,5000)});
-  try{v.muted=true;v.playsInline=true;v.preload='auto';const a=ev('loadeddata');v.src=u;await a;
+  try{v.muted=true;v.playsInline=true;v.preload='auto';v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01';document.body.append(v);const a=ev('loadeddata');v.src=u;await a;
     for(const at of[.1,.35,.6]){const s=ev('seeked');v.currentTime=(isFinite(v.duration)?v.duration*at:at)||.1;await s;
       await v.play().catch(()=>{});await new Promise(y=>{v.requestVideoFrameCallback?v.requestVideoFrameCallback(y):setTimeout(y,200);setTimeout(y,600)});v.pause();
       const c=mk(320,Math.round(320*v.videoHeight/v.videoWidth)||180),x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);
       const d=x.getImageData(0,0,c.width,c.height).data;let sum=0;for(let i=0;i<d.length;i+=400)sum+=d[i]+d[i+1]+d[i+2];
       if(sum/(d.length/400)/3>18)return{blob:await new Promise(y=>c.toBlob(y,'image/webp',.75)),w:v.videoWidth,h:v.videoHeight};
     }
-  }finally{v.removeAttribute('src');v.load();URL.revokeObjectURL(u)}
+  }finally{v.removeAttribute('src');v.load();v.remove();URL.revokeObjectURL(u)}
 }
 let covering=false;
 async function covers(){
   if(covering)return;covering=true;let p;
-  while(p=all.find(p=>p.type.startsWith('video')&&p.tv!==3)){
+  while(p=all.find(p=>p.type.startsWith('video')&&p.tv!==4)){
     while($('.vp')||cur>=0)await new Promise(y=>setTimeout(y,1000));
     let r;try{r=await frame(p.blob)}catch{}
     if(!all.includes(p))continue;
-    await put(p.id,r?r.blob:await filmIcon());if(r){p.w=r.w;p.h=r.h}p.tv=3;await save(p);
+    await put(p.id,r?r.blob:await filmIcon());if(r){p.w=r.w;p.h=r.h}p.tv=4;await save(p);
     const u=urls.get(p.id);urls.delete(p.id);document.querySelectorAll(`[data-id="${p.id}"] img`).forEach(i=>show(i,p.id));if(u)setTimeout(()=>URL.revokeObjectURL(u),3000);
     await new Promise(y=>setTimeout(y,300));
   }
@@ -870,7 +877,80 @@ const o6=open;open=function(i,from,scrub){
   o6(i,from,scrub);if(!from||cur<0||!list[cur].type.startsWith('video'))return;
   player(cur);$('.vp .up button').addEventListener('click',()=>$('#close').click());
 };
-const about=el('button','Version 10',async()=>{const s=await navigator.storage?.estimate?.();note(s?`Version 10 · ${(s.usage/1e9).toFixed(2)} GB used`:'Version 10')});
+const about=el('button','Version 11',async()=>{const s=await navigator.storage?.estimate?.();note(s?`Version 11 · ${(s.usage/1e9).toFixed(2)} GB used`:'Version 11')});
 $('#menu').append(about);
 
 ;
+;
+remove=async items=>{
+  if(!items.length)return;
+  let how='forever';
+  if(folder==='bin'){if(!await ask(`Permanently delete ${items.length} item(s)?`))return}
+  else how=await new Promise(res=>{const d=el('div');d.className='dlg';const end=x=>{d.remove();res(x)};d.cancel=()=>end(null);
+    d.append(el('b',`Delete ${items.length} item(s)?`),el('button','Move to Recently Deleted',()=>end('bin')),el('button','Delete permanently (frees space)',()=>end('forever')),el('button','Cancel',d.cancel));document.body.append(d)});
+  if(!how)return;const t=note('Deleting…');
+  for(const p of [...items]){if(how==='bin'){p.deletedAt=Date.now();await save(p)}else await destroy(p)}
+  t.remove();note(`${items.length} item(s) ${how==='bin'?'moved to Recently Deleted':'deleted'}`);refresh();
+};
+const PI={back:'M15 4l-8 8 8 8 2-2-6-6 6-6z',dots:'M10 5a2 2 0 104 0 2 2 0 10-4 0M10 12a2 2 0 104 0 2 2 0 10-4 0M10 19a2 2 0 104 0 2 2 0 10-4 0',prev:'M6 5h3v14H6zM20 5v14l-10-7z',next:'M15 5h3v14h-3zM4 5l10 7-10 7z',rw:'M11 6v12l-8-6zM21 6v12l-8-6z',fw:'M3 6l8 6-8 6zM13 6l8 6-8 6z',play:'M7 4l13 8-13 8z',pause:'M6 5h4v14H6zM14 5h4v14h-4z'};
+player=i=>{
+  const q=list.filter(p=>p.type.startsWith('video'));let n=Math.max(0,q.indexOf(list[i])),url,fit=0,dim=0,z=1,sleep,hide,panel,ac,bands,locked=false;
+  const box=el('div'),v=el('video'),shade=el('div'),touch=el('div'),up=el('div'),down=el('div'),msg=el('div'),title=el('span'),bar=el('input'),now=el('b'),total=el('b');
+  box.className='full vp n';shade.className='dim';touch.className='touch';up.className='ui up';down.className='ui down';msg.className='msg';bar.type='range';bar.max=1000;v.playsInline=true;
+  const btn=(k,f,c)=>{const b=el('button','',()=>{f();wake()});b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${PI[k]}"/></svg>`;if(c)b.className=c;return b};
+  const say=t=>{msg.textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>msg.textContent='',900)};
+  const wake=()=>{box.classList.remove('off');clearTimeout(hide);hide=setTimeout(()=>!v.paused&&!panel&&box.classList.add('off'),3000)};
+  const keepPos=()=>{if(!v.duration)return;const m=pref('pos')||{};m[q[n].id]=v.currentTime<v.duration-5?v.currentTime:0;pref('pos',m)};
+  const load=k=>{if(!q[k])return;if(url){keepPos();URL.revokeObjectURL(url)}n=k;v.replaceChildren();v.poster=urls.get(q[n].id)||'';url=URL.createObjectURL(q[n].blob);v.src=url;title.textContent=q[n].name;
+    v.onloadedmetadata=()=>{v.currentTime=(pref('pos')||{})[q[n].id]||0;v.play().catch(()=>{})};wake()};
+  const toggle=()=>v.paused?v.play():v.pause(),skip=s=>{v.currentTime+=s;say((s>0?'+':'')+s+' s')};
+  const exit=()=>{keepPos();clearTimeout(sleep);ac?.close();v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(url);screen.orientation?.unlock?.();if(document.fullscreenElement)document.exitFullscreen();box.remove();$('#view').style.visibility=''};
+  const keep=async f=>{setDest(q[n].hidden?'hid':'lib');const was=folder;await add([f]);folder=was;refresh()};
+  const close=()=>{panel?.remove();panel=null;wake()};
+  const sheet=(head,items)=>{close();panel=el('div');panel.className='sheet';panel.append(el('b',head));for(const x of items)panel.append(x);box.append(panel)};
+  const row=(t,f,val)=>{const b=el('button',t,f);if(val!==undefined)b.append(el('span',val));return b};
+  const slide=(name,min,max,val,fn)=>{const l=el('label'),r=el('input');r.type='range';r.min=min;r.max=max;r.step=.1;r.value=val;r.oninput=()=>fn(+r.value);l.append(el('span',name),r);return l};
+  const speed=()=>sheet('Playback speed',[.5,.75,1,1.25,1.5,2,3,4].map(s=>row(s+'×',()=>{v.playbackRate=v.defaultPlaybackRate=s;close()},v.playbackRate===s?'✓':'')));
+  const subs=()=>{const f=el('input');f.type='file';f.accept='.srt,.vtt';f.onchange=async()=>{const t=(await f.files[0].text()).replace(/(\d),(\d{3})/g,'$1.$2'),tr=el('track');tr.default=true;tr.src=URL.createObjectURL(new Blob([t.startsWith('WEBVTT')?t:'WEBVTT\n\n'+t],{type:'text/vtt'}));v.replaceChildren(tr)};f.click();close()};
+  const effects=()=>{const f={brightness:1,contrast:1,saturate:1},apply=()=>v.style.filter=Object.entries(f).map(([k,x])=>`${k}(${x})`).join(' ');
+    const eq=(j,x)=>{if(!ac){ac=new AudioContext();let node=ac.createMediaElementSource(v);bands=[60,230,910,3600,14000].map(hz=>{const b=ac.createBiquadFilter();b.type='peaking';b.frequency.value=hz;node.connect(b);return node=b});node.connect(ac.destination)}bands[j].gain.value=x};
+    sheet('Picture and sound',[...Object.keys(f).map(k=>slide(k,0,2,f[k],x=>{f[k]=x;apply()})),...['Bass','Low mid','Mid','High mid','Treble'].map((t,j)=>slide(t,-12,12,bands?.[j].gain.value||0,x=>eq(j,x)))])};
+  const trim=()=>{if(!isFinite(v.duration)||!v.captureStream)return say('Cannot trim this video');let a=0,b=v.duration;const info=el('span'),show=()=>info.textContent=`${clock(a)} – ${clock(b)}`;show();
+    const seek=x=>{v.pause();v.currentTime=x;show()};
+    sheet('Trim',[info,slide('Start',0,b,0,x=>seek(a=x)),slide('End',0,b,b,x=>seek(b=x)),row('Save trimmed copy',async()=>{if(b-a<1)return say('Too short');close();v.loop=false;v.playbackRate=1;v.currentTime=a;await v.play();
+      const rec=new MediaRecorder(v.captureStream()),parts=[],src=v.src;rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>keep(new File(parts,'trim-'+Date.now()+'.webm',{type:'video/webm'}));rec.start();say('Saving…');
+      const t=setInterval(()=>{if(v.currentTime>=b||v.paused||v.ended||v.src!==src){clearInterval(t);rec.stop();v.pause()}},100)})])};
+  const snap=()=>{close();if(!v.videoWidth)return;const c=mk(v.videoWidth,v.videoHeight);c.getContext('2d').drawImage(v,0,0);c.toBlob(async x=>{await keep(new File([x],'frame-'+Date.now()+'.jpg',{type:'image/jpeg'}));say('Frame saved')},'image/jpeg',.92)};
+  const menu=()=>{if(panel)return close();sheet('Options',[
+    row('Playback speed',speed,v.playbackRate+'×'),
+    row('Screen fit',()=>{fit=(fit+1)%3;v.style.objectFit=['contain','cover','fill'][fit];close()},['Fit','Fill','Stretch'][fit]),
+    row('Rotate screen',async()=>{close();try{await box.requestFullscreen();await screen.orientation.lock(screen.orientation.type.startsWith('portrait')?'landscape':'portrait')}catch{say('Turn your phone')}}),
+    row('Lock controls',()=>{close();locked=true;box.classList.add('locked')}),
+    row('Loop',()=>{v.loop=!v.loop;close()},v.loop?'On':'Off'),
+    row('Sound',()=>{v.muted=!v.muted;close()},v.muted?'Off':'On'),
+    row('Subtitles',subs),row('Picture and equalizer',effects),row('Trim',trim),row('Snapshot',snap),
+    row('Playlist',()=>sheet('Playlist',q.map((p,k)=>row(p.name,()=>{close();load(k)},k===n?'▶':'')))),
+    row('Picture in picture',()=>{close();v.requestPictureInPicture?.().catch(()=>say('Not supported'))}),
+    row('Sleep in 30 minutes',()=>{close();clearTimeout(sleep);sleep=setTimeout(()=>v.pause(),18e5);say('Sleep timer set')}),
+    row('Open in VLC or share',()=>{close();v.pause();share([q[n]])})])};
+  const unlock=el('button','Tap to unlock',()=>{locked=false;box.classList.remove('locked');wake()});unlock.className='unlock';
+  up.append(btn('back',exit),title,btn('dots',menu));
+  const seek=el('div'),ctr=el('div');seek.className=ctr.className='line';seek.append(now,bar,total);
+  const pp=btn('pause',toggle,'big');ctr.append(btn('prev',()=>load(n-1)),btn('rw',()=>skip(-10)),pp,btn('fw',()=>skip(10)),btn('next',()=>load(n+1)));down.append(seek,ctr);
+  const icon2=k=>pp.innerHTML=`<svg viewBox="0 0 24 24"><path d="${PI[k]}"/></svg>`;v.onplay=()=>{icon2('pause');wake()};v.onpause=()=>icon2('play');
+  v.ontimeupdate=()=>{if(box.classList.contains('off'))return;now.textContent=clock(v.currentTime);total.textContent=clock(v.duration);if(document.activeElement!==bar)bar.value=v.currentTime/v.duration*1000||0};
+  bar.oninput=()=>{v.currentTime=bar.value/1000*v.duration;wake()};bar.onchange=()=>bar.blur();v.onended=()=>load(n+1);
+  v.onloadeddata=()=>{if(!v.videoWidth)say('Picture not supported: use Open in VLC')};v.onerror=()=>v.getAttribute('src')&&say('Cannot play: use Open in VLC');
+  const pts=new Map;let s,tap=0,hold,rate=0,d0=0,z0=1;
+  touch.onpointerdown=e=>{touch.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);if(pts.size===2){clearTimeout(hold);s=null;d0=gap([...pts.values()]);z0=z;return}
+    s={x:e.clientX,y:e.clientY,t:v.currentTime,vol:v.volume,dim,axis:''};hold=setTimeout(()=>{if(!v.paused&&!locked){rate=v.playbackRate;v.playbackRate=2;say('2× speed');s=null}},600)};
+  touch.onpointermove=e=>{if(!pts.has(e.pointerId)||locked)return;pts.set(e.pointerId,e);if(pts.size===2){z=Math.max(1,Math.min(4,z0*gap([...pts.values()])/d0));v.style.transform=`scale(${z})`;return}
+    if(!s)return;const dx=e.clientX-s.x,dy=s.y-e.clientY;if(!s.axis){if(Math.hypot(dx,dy)<14)return;clearTimeout(hold);s.axis=Math.abs(dx)>Math.abs(dy)?'x':'y'}
+    if(s.axis==='x'){s.to=Math.max(0,Math.min(v.duration||0,s.t+dx/innerWidth*90));say(clock(s.to))}
+    else if(s.x>innerWidth/2){v.volume=Math.max(0,Math.min(1,s.vol+dy/300));say('Volume '+Math.round(v.volume*100)+'%')}
+    else{dim=Math.max(0,Math.min(.85,s.dim-dy/300));shade.style.opacity=dim;say('Brightness '+Math.round((1-dim)*100)+'%')}};
+  touch.onpointerup=touch.onpointercancel=e=>{pts.delete(e.pointerId);clearTimeout(hold);if(rate){v.playbackRate=rate;rate=0}if(!s)return;const a=s.axis,to=s.to;s=null;
+    if(e.type==='pointercancel')return;if(a){if(a==='x'&&isFinite(to))v.currentTime=to;return}if(panel)return close();
+    if(!locked&&Date.now()-tap<300){const x=e.clientX/innerWidth;x<.35?skip(-10):x>.65?skip(10):toggle();tap=0}else{tap=Date.now();box.classList.contains('off')?wake():box.classList.add('off')}};
+  box.append(v,shade,touch,msg,up,down,unlock);document.body.append(box);$('#view').style.visibility='hidden';load(n);
+};

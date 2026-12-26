@@ -1,4 +1,4 @@
-const C='photos-v10',F=['./','index.html','styles.css','app.js','render.js','manifest.json','icon.svg','icon-192.png','icon-512.png'];
+const C='photos-v11',F=['./','index.html','styles.css','app.js','render.js','manifest.json','icon.svg','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(F.map(u=>c.add(new Request(u,{cache:'reload'}))))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{
