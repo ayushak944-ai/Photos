@@ -877,7 +877,7 @@ const o6=open;open=function(i,from,scrub){
   o6(i,from,scrub);if(!from||cur<0||!list[cur].type.startsWith('video'))return;
   player(cur);$('.vp .up button').addEventListener('click',()=>$('#close').click());
 };
-const about=el('button','Version 13',async()=>{const s=await navigator.storage?.estimate?.();note(s?`Version 13 · ${(s.usage/1e9).toFixed(2)} GB used`:'Version 13')});
+const about=el('button','Version 14',async()=>{const s=await navigator.storage?.estimate?.();note(s?`Version 14 · ${(s.usage/1e9).toFixed(2)} GB used`:'Version 14')});
 $('#menu').append(about);
 
 ;
@@ -959,7 +959,7 @@ let cineBox,cineFrame,cineReady;
 function cine(){
   if(cineBox)return;const up=el('div');cineBox=el('div');cineFrame=el('iframe');cineBox.hidden=true;up.className='up';up.hidden=true;
   up.append(el('button','‹',()=>{cineFrame.contentWindow.cine?.stop();cineBox.className='';cineBox.hidden=true;$('#view').style.visibility=''}));
-  cineFrame.allow='fullscreen; picture-in-picture; autoplay';cineFrame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';
+  cineFrame.allow='fullscreen; picture-in-picture; autoplay; web-share';cineFrame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';
   cineReady=new Promise(y=>cineFrame.onload=y);cineFrame.src='player.html';cineBox.append(up,cineFrame);document.body.append(cineBox);
 }
 setTimeout(cine,1200);
@@ -969,3 +969,5 @@ player=i=>{
   const go=()=>cineFrame.contentWindow.cine.add(q.map(p=>new File([p.blob],p.name,{type:p.type||'video/mp4'})),k);
   cineFrame.contentWindow.cine?go():cineReady.then(go);
 };
+
+;window.cineSave=async(file,from)=>{setDest(all.find(p=>p.name===from)?.hidden?'hid':'lib');const was=folder;await add([new File([file],file.name,{type:file.type})]);folder=was;refresh()};
