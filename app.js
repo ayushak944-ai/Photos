@@ -875,9 +875,9 @@ remove=async items=>{
 const r5=refresh;refresh=()=>{r5();if(folder==='bin'&&list.length)$('#tools').replaceChildren(el('button','Delete all forever',async()=>{await remove([...list]);refresh()}))};
 const o6=open;open=function(i,from,scrub){
   o6(i,from,scrub);if(!from||cur<0||!list[cur].type.startsWith('video'))return;
-  player(cur);$('.vp .up button').addEventListener('click',()=>$('#close').click());
+  player(cur);
 };
-const about=el('button','Version 14',async()=>{const s=await navigator.storage?.estimate?.();note(s?`Version 14 · ${(s.usage/1e9).toFixed(2)} GB used`:'Version 14')});
+const about=el('button','Version 15',async()=>{const s=await navigator.storage?.estimate?.();note(s?`Version 15 · ${(s.usage/1e9).toFixed(2)} GB used`:'Version 15')});
 $('#menu').append(about);
 
 ;
@@ -958,16 +958,22 @@ player=i=>{
 let cineBox,cineFrame,cineReady;
 function cine(){
   if(cineBox)return;const up=el('div');cineBox=el('div');cineFrame=el('iframe');cineBox.hidden=true;up.className='up';up.hidden=true;
-  up.append(el('button','‹',()=>{cineFrame.contentWindow.cine?.stop();cineBox.className='';cineBox.hidden=true;$('#view').style.visibility=''}));
+  up.append(el('button','‹',()=>{if(cineFrame.contentDocument.body.classList.contains('locked'))return note('Screen is locked');hideCine()}));
   cineFrame.allow='fullscreen; picture-in-picture; autoplay; web-share';cineFrame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';
   cineReady=new Promise(y=>cineFrame.onload=y);cineFrame.src='player.html';cineBox.append(up,cineFrame);document.body.append(cineBox);
 }
 setTimeout(cine,1200);
 player=i=>{
   cine();const q=list.filter(p=>p.type.startsWith('video')),k=Math.max(0,q.indexOf(list[i]));
-  cineBox.hidden=false;cineBox.className='full vp';$('#view').style.visibility='hidden';
-  const go=()=>cineFrame.contentWindow.cine.add(q.map(p=>new File([p.blob],p.name,{type:p.type||'video/mp4'})),k);
+  cineSecret=q.some(p=>p.hidden);cineBox.hidden=false;cineBox.className='full vp';$('#view').style.visibility='hidden';
+  const go=()=>cineFrame.contentWindow.cine.add(q.map(p=>Object.assign(new File([p.blob],p.name,{type:p.type||'video/mp4'}),{secret:!!p.hidden})),k);
   cineFrame.contentWindow.cine?go():cineReady.then(go);
 };
 
-;window.cineSave=async(file,from)=>{setDest(all.find(p=>p.name===from)?.hidden?'hid':'lib');const was=folder;await add([new File([file],file.name,{type:file.type})]);folder=was;refresh()};
+;let cineSecret=false,editSecret=false;
+function hideCine(){cineFrame.contentWindow.cine?.stop();cineBox.className='';cineBox.hidden=true;$('#view').style.visibility='';if(cur>=0)$('#close').click()}
+window.cineSave=async(file,secret)=>{setDest(secret?'hid':'lib');const was=folder;await add([new File([file],file.name,{type:file.type})]);folder=was==='hid'&&!unlocked?null:was;refresh()};
+window.cineHold=on=>{picking=on};
+for(const x of['#file','#dir'])for(const ev of['change','cancel'])$(x).addEventListener(ev,()=>setTimeout(()=>picking=false,500));
+$('#vedit').addEventListener('click',()=>editSecret=!!list[cur]?.hidden);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;if(cineSecret&&cineBox&&!cineBox.hidden)hideCine();if(editSecret)$('.ed')?.cancel()});
