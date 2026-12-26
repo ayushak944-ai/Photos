@@ -87,3 +87,6 @@ header{border:0;flex-wrap:nowrap;align-items:flex-start}h1{font-size:32px}.acts{
 .sheet label{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:13px}.sheet label span{width:70px;text-transform:capitalize}.sheet input{flex:1}
 .tile:has(b){background:#2c2c34 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff8800' d='M8 5l11 7-11 7z'/%3E%3C/svg%3E") center/35% no-repeat}
 .vp.n .down .line:last-child .big{width:64px;border-radius:32px}
+.ed .lbl{text-align:center;font-size:12px;color:#ffd60a;min-height:18px}.ed button:disabled{opacity:.3}.ed .h button{font-size:15px}.ed canvas{touch-action:none}.ed input{flex-shrink:0}
+#batch{left:8px;right:8px;transform:none;flex-wrap:wrap;justify-content:center;white-space:normal}
+.ed .rail button{flex-shrink:0}.ed .rail canvas{max-width:none;max-height:none}
