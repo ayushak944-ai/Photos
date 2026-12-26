@@ -877,7 +877,7 @@ const o6=open;open=function(i,from,scrub){
   o6(i,from,scrub);if(!from||cur<0||!list[cur].type.startsWith('video'))return;
   player(cur);$('.vp .up button').addEventListener('click',()=>$('#close').click());
 };
-const about=el('button','Version 12',async()=>{const s=await navigator.storage?.estimate?.();note(s?`Version 12 · ${(s.usage/1e9).toFixed(2)} GB used`:'Version 12')});
+const about=el('button','Version 13',async()=>{const s=await navigator.storage?.estimate?.();note(s?`Version 13 · ${(s.usage/1e9).toFixed(2)} GB used`:'Version 13')});
 $('#menu').append(about);
 
 ;
@@ -955,11 +955,17 @@ player=i=>{
   box.append(v,shade,touch,msg,up,down,unlock);document.body.append(box);$('#view').style.visibility='hidden';load(n);
 };
 ;
+let cineBox,cineFrame,cineReady;
+function cine(){
+  if(cineBox)return;const up=el('div');cineBox=el('div');cineFrame=el('iframe');cineBox.hidden=true;up.className='up';up.hidden=true;
+  up.append(el('button','‹',()=>{cineFrame.contentWindow.cine?.stop();cineBox.className='';cineBox.hidden=true;$('#view').style.visibility=''}));
+  cineFrame.allow='fullscreen; picture-in-picture; autoplay';cineFrame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';
+  cineReady=new Promise(y=>cineFrame.onload=y);cineFrame.src='player.html';cineBox.append(up,cineFrame);document.body.append(cineBox);
+}
+setTimeout(cine,1200);
 player=i=>{
-  const q=list.filter(p=>p.type.startsWith('video')),box=el('div'),up=el('div'),f=el('iframe');
-  const b=el('button','‹',()=>{box.remove();$('#view').style.visibility=''});
-  box.className='full vp';up.className='up';up.hidden=true;up.append(b);
-  f.allow='fullscreen; picture-in-picture; autoplay';f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';
-  f.onload=()=>f.contentWindow.cine?.add(q.map(p=>new File([p.blob],p.name,{type:p.type||'video/mp4'})),Math.max(0,q.indexOf(list[i])));
-  f.src='player.html';box.append(up,f);document.body.append(box);$('#view').style.visibility='hidden';
+  cine();const q=list.filter(p=>p.type.startsWith('video')),k=Math.max(0,q.indexOf(list[i]));
+  cineBox.hidden=false;cineBox.className='full vp';$('#view').style.visibility='hidden';
+  const go=()=>cineFrame.contentWindow.cine.add(q.map(p=>new File([p.blob],p.name,{type:p.type||'video/mp4'})),k);
+  cineFrame.contentWindow.cine?go():cineReady.then(go);
 };
