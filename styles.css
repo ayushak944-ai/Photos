@@ -92,3 +92,6 @@ header{border:0;flex-wrap:nowrap;align-items:flex-start}h1{font-size:32px}.acts{
 .ed .rail button{flex-shrink:0}.ed .rail canvas{max-width:none;max-height:none}
 #playbtn{pointer-events:none}#stage>video.inline{position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:contain;pointer-events:none;opacity:0;transition:opacity .2s}
 .top,.bot,#sheet+div{touch-action:none}
+#pill{position:fixed;top:calc(env(safe-area-inset-top) + 100px);left:50%;transform:translateX(-50%);padding:6px 14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:3}#pill.on{opacity:1}
+#cards.big{grid-template-columns:1fr}#cards.big button img{aspect-ratio:4/3}#cards.big span{font-size:22px}.tilt label{display:flex;gap:8px;padding:0 20px;font-size:11px}.tilt input{flex:1}
+#stage img{-webkit-user-drag:none;-webkit-touch-callout:none}
