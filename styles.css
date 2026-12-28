@@ -97,3 +97,4 @@ header{border:0;flex-wrap:nowrap;align-items:flex-start}h1{font-size:32px}.acts{
 #stage img{-webkit-user-drag:none;-webkit-touch-callout:none}
 .ed .pic{position:relative;overflow:hidden;touch-action:none}.ed canvas.ink{position:absolute;pointer-events:none;max-width:none;max-height:none}.ed i svg{width:22px;height:22px}.ed .t{gap:22px}
 .box{cursor:move;background:linear-gradient(90deg,transparent 33%,#fff8 33% 33.5%,transparent 33.5% 66.5%,#fff8 66.5% 67%,transparent 67%),linear-gradient(transparent 33%,#fff8 33% 33.5%,transparent 33.5% 66.5%,#fff8 66.5% 67%,transparent 67%)}
+.dlg b{white-space:pre-line;line-height:1.8;text-align:center}

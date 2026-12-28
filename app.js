@@ -877,7 +877,7 @@ const o6=open;open=function(i,from,scrub){
   o6(i,from,scrub);if(!from||cur<0||!list[cur].type.startsWith('video'))return;
   player(cur);
 };
-const about=el('button','Version 21',async()=>{const s=await navigator.storage?.estimate?.();note(s?`Version 21 · ${(s.usage/1e9).toFixed(2)} GB used`:'Version 21')});
+const about=el('button','Version 22',async()=>{const s=await navigator.storage?.estimate?.();note(s?`Version 22 · ${(s.usage/1e9).toFixed(2)} GB used`:'Version 22')});
 $('#menu').append(about);
 
 ;
@@ -987,7 +987,7 @@ const values=e=>ADJ.slice(1).map(k=>Math.max(-1,Math.min(1,((e.off?.[k]?0:e.v[k]
 const SHADER=`precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec2 px;uniform float a[15],r;uniform vec4 q;
 float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
 vec3 avg(float r){vec2 x=vec2(px.x*r,0.),y=vec2(0.,px.y*r);return(texture2D(t,u+x).rgb+texture2D(t,u-x).rgb+texture2D(t,u+y).rgb+texture2D(t,u-y).rgb)*.25;}
-void main(){vec3 c=texture2D(t,u).rgb,n=avg(r);c=mix(c,n,a[13]);c+=(c-n)*a[11]*2.;c+=(c-avg(12.*r))*a[12];c*=pow(2.,a[0]);
+void main(){vec3 c=texture2D(t,u).rgb,n=c;if(a[11]!=0.||a[13]!=0.)n=avg(r);c=mix(c,n,a[13]);c+=(c-n)*a[11]*2.;if(a[12]!=0.)c+=(c-avg(12.*r))*a[12];c*=pow(2.,a[0]);
 float l=L(c);c+=a[1]*(.35*(1.-l)*(1.-l)-.15*l*l)+(c-l)*a[1]*.15;c+=a[2]*.35*smoothstep(.4,1.,l);c+=a[3]*.35*(1.-smoothstep(0.,.6,l));
 c=(c-.5)*(1.+a[4]*.7)+.5+a[5]*.25;c=(c-a[6]*.2)/(1.-a[6]*.2);l=L(c);
 float s=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));c=mix(vec3(l),c,(1.+a[7])*(1.+a[8]*(1.-s)));
@@ -1220,7 +1220,7 @@ async function keepExif(orig,out){try{
   const t=o+10,le=v.getUint16(t)===0x4949,u16=a=>v.getUint16(a,le),u32=a=>v.getUint32(a,le),d=t+u32(t+4),n=u16(d);for(let i=0;i<n;i++)if(u16(d+2+i*12)===274)v.setUint16(d+10+i*12,1,le);
   const next=u32(d+2+n*12);if(next){v.setUint32(d+2+n*12,0,le);let at=0,len=0;for(let i=0;i<u16(t+next);i++){const q=t+next+2+i*12;if(u16(q)===513)at=u32(q+8);if(u16(q)===514)len=u32(q+8)}if(at)h.fill(0,t+at,t+at+len)}
   return new Blob([out.slice(0,2),h.slice(o,o+2+v.getUint16(o+2)),out.slice(2)],{type:'image/jpeg'})}catch{return out}}
-async function renderOut(p,e){const gl=painter();try{for(const max of[8192,4096])try{const b=e.box||{w:1,h:1},big=await createImageBitmap(p.view||p.blob),g=geom(big,e,max/Math.max(b.w,b.h));big.close();const o=tiles(gl,g,values(e),Math.max(1,g.width/1600));inkOn(o,e.marks,e.box);if(gl.lost())throw 0;const out=await new Promise(y=>o.toBlob(y,'image/jpeg',.92));if(out)return await keepExif(p.blob,out)}catch{}}finally{gl.free()}}
+async function renderOut(p,e){const gl=painter();try{for(const max of[8192,4096])try{const b=e.box||{w:1,h:1},big=await createImageBitmap(p.view||p.blob),g=geom(big,e,max/Math.max(b.w,b.h));big.close();const o=tiles(gl,g,values(e),Math.max(1,g.width/Math.round(Math.min(innerWidth,600)*Math.min(devicePixelRatio,2.6))));inkOn(o,e.marks,e.box);if(gl.lost())throw 0;const out=await new Promise(y=>o.toBlob(y,'image/jpeg',.92));if(out)return await keepExif(p.blob,out)}catch{}}finally{gl.free()}}
 function cropBox(pic,cv,e,on,mark){
   pic.querySelector('.box')?.remove();if(!on)return;const d=el('div'),b={...(e.box||{x:0,y:0,w:1,h:1})},lim=(v,a,c)=>Math.max(a,Math.min(c,v));d.className='box';
   const place=()=>{const r=cv.getBoundingClientRect(),o=pic.getBoundingClientRect();Object.assign(d.style,{left:r.x-o.x+b.x*r.width+'px',top:r.y-o.y+b.y*r.height+'px',width:b.w*r.width+'px',height:b.h*r.height+'px'})};
@@ -1239,7 +1239,9 @@ async function editor(start){
   const hist=[JSON.stringify(e)];let at=0,mode=start,key='Auto',ck='angle',tool='Pen',color='#ff3b30',size=6,looks=null,frame=0,zk=1,zx=0,zy=0;
   const zoomed=()=>gl.cv.style.transform=ink.style.transform=`translate(${zx}px,${zy}px) scale(${zk})`;
   const overlay=()=>{ink.width=gl.cv.width;ink.height=gl.cv.height;if(mode!=='Crop')inkOn(ink,e.marks,e.box);requestAnimationFrame(()=>Object.assign(ink.style,{left:gl.cv.offsetLeft+'px',top:gl.cv.offsetTop+'px',width:gl.cv.offsetWidth+'px',height:gl.cv.offsetHeight+'px'}))};
-  const paint=raw=>gl.draw(raw?new Array(15).fill(0):values(e)),geo=()=>{gl.load(geom(base,e,1600,mode!=='Crop'));paint();overlay()};
+  const P=Math.round(Math.min(innerWidth,600)*Math.min(devicePixelRatio,2.6));let draft=false,pf=0,rawNow=false;
+  const paint=raw=>{rawNow=raw;pf||=requestAnimationFrame(()=>{pf=0;gl.draw(rawNow?new Array(15).fill(0):values(e))})},fit=()=>{const r=pic.getBoundingClientRect(),k=Math.min(r.width/gl.cv.width,r.height/gl.cv.height);gl.cv.style.width=gl.cv.width*k+'px';gl.cv.style.height=gl.cv.height*k+'px'},
+    geo=()=>{gl.load(geom(base,e,draft?P/2:P,mode!=='Crop'),undefined,draft?.5:1);fit();paint();overlay()};
   const undo=el('button','↶',()=>jump(-1)),redo=el('button','↷',()=>jump(1)),sync=()=>{undo.disabled=!at;redo.disabled=at>=hist.length-1};
   const mark=()=>{const s=JSON.stringify(e);if(s===hist[at])return;hist.splice(++at,Infinity,s);sync()};
   const jump=d=>{if(!hist[at+d])return;at+=d;for(const k in e)delete e[k];Object.assign(e,JSON.parse(hist[at]));looks=null;geo();show();sync()};
@@ -1259,6 +1261,7 @@ async function editor(start){
   dial.oninput=()=>{let x=+dial.value;if(mode!=='Markup'&&dial.min<0&&Math.abs(x)<=3){if(x&&setup()[2])navigator.vibrate?.(8);x=0;dial.value=0}
     if(mode==='Adjust'){if(key==='Auto')e.autoAmount=x;else{e.v[key]=x;e.off[key]=false;rail.children[ADJ.indexOf(key)].firstChild.innerHTML=x||svg(ICONS[ADJ.indexOf(key)])}paint()}else if(mode==='Filters'){e.amount=x;paint()}else if(mode==='Crop'){e[ck]=x;frame||=requestAnimationFrame(()=>{frame=0;geo()})}else size=x;label.textContent=`${setup()[3]} ${x}`};
   dial.onchange=()=>{if(mode==='Crop')looks=null;mark()};
+  dial.onpointerdown=()=>{if(mode!=='Markup'){draft=true;geo()}};dial.onpointerup=dial.onpointercancel=()=>{if(draft){draft=false;geo()}};
   const pts=new Map;let live=null,d0=0,k0=1,last=null;
   const uv=ev=>{const r=ink.getBoundingClientRect(),b=e.box||{x:0,y:0,w:1,h:1};return[b.x+(ev.clientX-r.x)/r.width*b.w,b.y+(ev.clientY-r.y)/r.height*b.h]};
   const erase=([u,v])=>{e.marks=e.marks.filter(m=>{const xs=m.p.map(q=>q[0]),ys=m.p.map(q=>q[1]);return m.t==='Pen'||m.t==='Marker'?!m.p.some(q=>Math.hypot(q[0]-u,q[1]-v)<.03):!(u>Math.min(...xs)-.03&&u<Math.max(...xs)+(m.t==='Text'?.25:.03)&&v>Math.min(...ys)-.05&&v<Math.max(...ys)+.03)});overlay()};
@@ -1284,3 +1287,14 @@ async function editor(start){
   pic.append(gl.cv,ink);box.append(head,pic,label,rail,dial,tabs);document.body.append(box);geo();show();sync();
 }
 $('#vedit').onclick=()=>editor('Adjust');mark20.onclick=()=>list[cur].type.startsWith('image')?editor('Markup'):note('Markup is for photos');
+;
+$('#menu').append(el('button','Speed check',async()=>{
+  const wait=t=>new Promise(y=>setTimeout(y,t)),img=list.findIndex(p=>p.type.startsWith('image'));if(img<0||list.length<2)return note('Add some photos first');
+  const run=async step=>{const f=[];let l=performance.now();for(let i=0;i<90;i++){step(i);await new Promise(requestAnimationFrame);const n=performance.now();f.push(n-l);l=n}const avg=f.reduce((a,b)=>a+b)/f.length;f.sort((a,b)=>a-b);return`${Math.round(1000/avg)} fps, slow frame ${Math.round(f[85])} ms`};
+  note('Testing, do not touch');const s=$('#scroll'),y=s.scrollTop,scroll=await run(i=>s.scrollTop+=i<45?40:-40);s.scrollTop=y;
+  open(img);await wait(1500);const swipe=await run(i=>{if(i%30===0)addNb();stage.style.transform=`translate3d(${-(i%30)*13}px,0,0)`;if(i%30===29){dropSides();stage.style.transform='';open(cur+(list[cur+1]?1:-1))}});
+  open(img);await wait(1500);const zoom=await run(i=>{scale=1+(i<45?i:90-i)/20;paintZoom()});scale=1;px=py=0;paintZoom();
+  await editor('Adjust');await wait(800);const box=$('.ed'),d=box.querySelector('input');box.querySelector('.rail button:nth-child(2)').click();d.dispatchEvent(new Event('pointerdown'));
+  const edit=await run(i=>{d.value=i%40+5;d.dispatchEvent(new Event('input'))});box.end();close();
+  ask(`Speed check, version 22\n${list.length} items\nScroll: ${scroll}\nSwipe: ${swipe}\nZoom: ${zoom}\nEdit: ${edit}`);
+}));
