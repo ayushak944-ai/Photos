@@ -1,7 +1,8 @@
 const $=s=>document.querySelector(s),DAY=864e5;
 let db,all=[],list=[],rows=[],tab='lib',group='a',folder=null,cols=3,picked=new Set,selecting=false,cur=-1;
 const urls=new Map,els=new Map;
-const req=r=>new Promise((y,n)=>{r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
+const req=r=>new Promise((y,n)=>{const t=r.transaction;
+  if(t?.mode==='readwrite'){t.oncomplete=()=>y(r.result);t.onabort=()=>n(t.error||Error('Not saved'))}else{r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)}});
 const store=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
 const sigs=new Map,sig=p=>[p.out?.size,p.view?.size,p.preview?.size].join();
 const save=async p=>{
@@ -506,7 +507,7 @@ add=async files=>{
       await req(store('thumbnails','readwrite').put({id,blob:t.blob}));await save(p);all.push(p);
     }catch{bad.push(f.name)}
   }
-  toast.remove();await dates();refresh();if(bad.length)alert('Could not import: '+bad.slice(0,8).join(', '));
+  toast.remove();try{await dates()}catch{dating=false}refresh();if(bad.length)ask(`${bad.length} file(s) were NOT saved. Storage may be full, so keep the originals.\n${bad.slice(0,5).join(', ')}`);
 };
 let filling=false;
 async function fill(){
@@ -877,7 +878,7 @@ const o6=open;open=function(i,from,scrub){
   o6(i,from,scrub);if(!from||cur<0||!list[cur].type.startsWith('video'))return;
   player(cur);
 };
-const about=el('button','Version 22',async()=>{const s=await navigator.storage?.estimate?.();note(s?`Version 22 · ${(s.usage/1e9).toFixed(2)} GB used`:'Version 22')});
+const about=el('button','Version 23',async()=>{const s=await navigator.storage?.estimate?.();note(s?`Version 23 · ${(s.usage/1e9).toFixed(2)} GB used`:'Version 23')});
 $('#menu').append(about);
 
 ;
@@ -1175,7 +1176,7 @@ const open20=open;open=function(i,from,scrub){open20(i,from,scrub);if(!from||cur
   m.animate([{transform:`translate(${b.x+b.width/2-W/2}px,${b.y+b.height/2-H/2}px) scale(${z})`,clipPath:`inset(${(H-b.height/z)/2}px ${(W-b.width/z)/2}px)`},{transform:'none',clipPath:'inset(0px 0px)'}],{duration:330,easing:EASE})};
 let sorting=false;async function autoAlbums(){if(sorting)return;sorting=true;for(const p of all.filter(p=>p.doc===undefined&&p.type.startsWith('image')&&!p.hidden)){const t=await req(store('thumbnails').get(p.id));if(!t)continue;const m=await createImageBitmap(t.blob),c=mk(32,32),x=c.getContext('2d');x.drawImage(m,0,0,32,32);m.close();const d=x.getImageData(0,0,32,32).data;let n=0;for(let i=0;i<d.length;i+=4){const a=Math.max(d[i],d[i+1],d[i+2]);if(a>110&&a-Math.min(d[i],d[i+1],d[i+2])<50)n++}
   const tag=/screenshot/i.test(p.name)?'Screenshots':n>620?'Documents':'';if(tag&&!p.albums.includes(tag))p.albums.push(tag);p.doc=!!tag;await save(p)}sorting=false}
-const a20=add;add=async f=>{await a20(f);await autoAlbums();refresh()};setTimeout(autoAlbums,4000);
+const a20=add;add=async f=>{await a20(f);try{await autoAlbums()}catch{sorting=false}refresh()};setTimeout(autoAlbums,4000);
 function tiltUI(box,dial,e,mode,geo,mark){let t=box.querySelector('.tilt');if(!t){t=el('div');t.className='tilt';for(const[k,n]of[['tv','Vertical'],['th','Horizontal']]){const l=el('label',n),i=el('input');i.type='range';i.min=-40;i.max=40;i.dataset.k=k;i.oninput=()=>{e[k]=+i.value;geo()};i.onchange=mark;l.append(i);t.append(l)}dial.after(t)}t.hidden=mode!=='Crop';t.querySelectorAll('input').forEach(i=>i.value=e[i.dataset.k]||0)}
 const geom20=geom;geom=(img,e,max,boxed)=>{let c=geom20(img,e,max,boxed);for(const[v,flat]of[[e.tv,true],[e.th,false]]){if(!v)continue;const o=mk(c.width,c.height),x=o.getContext('2d'),n=flat?c.height:c.width,k=v/100;for(let j=0;j<n;j++){const f=1+Math.abs(k)/2+k*(j/n-.5);flat?x.drawImage(c,0,j,c.width,1,c.width*(1-f)/2,j,c.width*f,1):x.drawImage(c,j,0,1,c.height,j,c.height*(1-f)/2,1,c.height*f)}c=o}return c};
 let copied=null;const info20=el('button','Copy edits',()=>{const p=list[cur];if(!p.edit)return note('This photo has no edits');copied=structuredClone(p.edit);delete copied.box;delete copied.marks;note('Edits copied. Select photos, then Paste edits.')});$('#sheet').append(info20);
@@ -1296,5 +1297,5 @@ $('#menu').append(el('button','Speed check',async()=>{
   open(img);await wait(1500);const zoom=await run(i=>{scale=1+(i<45?i:90-i)/20;paintZoom()});scale=1;px=py=0;paintZoom();
   await editor('Adjust');await wait(800);const box=$('.ed'),d=box.querySelector('input');box.querySelector('.rail button:nth-child(2)').click();d.dispatchEvent(new Event('pointerdown'));
   const edit=await run(i=>{d.value=i%40+5;d.dispatchEvent(new Event('input'))});box.end();close();
-  ask(`Speed check, version 22\n${list.length} items\nScroll: ${scroll}\nSwipe: ${swipe}\nZoom: ${zoom}\nEdit: ${edit}`);
+  ask(`Speed check, version 23\n${list.length} items\nScroll: ${scroll}\nSwipe: ${swipe}\nZoom: ${zoom}\nEdit: ${edit}`);
 }));
