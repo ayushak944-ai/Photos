@@ -98,3 +98,6 @@ header{border:0;flex-wrap:nowrap;align-items:flex-start}h1{font-size:32px}.acts{
 .ed .pic{position:relative;overflow:hidden;touch-action:none}.ed canvas.ink{position:absolute;pointer-events:none;max-width:none;max-height:none}.ed i svg{width:22px;height:22px}.ed .t{gap:22px}
 .box{cursor:move;background:linear-gradient(90deg,transparent 33%,#fff8 33% 33.5%,transparent 33.5% 66.5%,#fff8 66.5% 67%,transparent 67%),linear-gradient(transparent 33%,#fff8 33% 33.5%,transparent 33.5% 66.5%,#fff8 66.5% 67%,transparent 67%)}
 .dlg b{white-space:pre-line;line-height:1.8;text-align:center}
+.veil{position:fixed;inset:0;z-index:8;background:#000;display:flex;align-items:center;justify-content:center}.veil img{max-width:100%;max-height:62%}
+.ed .ruler{overflow-x:auto;scrollbar-width:none;height:34px;flex-shrink:0;margin:4px 8%;background:linear-gradient(#ffd60a,#ffd60a) center/3px 100% no-repeat}.ruler>div{height:100%;background:repeating-linear-gradient(90deg,#999 0 1px,transparent 1px 7px) center/100% 12px no-repeat}
+.ed i.ring{border:0;background:radial-gradient(closest-side,#000 87%,transparent 89%),conic-gradient(#ffd60a calc(var(--v)*1%),#444 0)}
