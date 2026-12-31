@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cine Player</title><style>
-:root{--e:cubic-bezier(.22,1,.36,1);--a:#ff9f0a}*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--e:cubic-bezier(.22,1,.36,1);--a:#fff}*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{position:fixed;inset:0;background:#000;color:#fff;font:14px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;overflow:hidden;user-select:none}
 #stage{position:absolute;inset:0;touch-action:none}#glow{position:absolute;inset:0;width:100%;height:100%;filter:blur(60px) saturate(1.8);opacity:0;transition:opacity .6s;transform:translateZ(0)}.amb #glow{opacity:.75}
 video{position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;transform:translateZ(0);transition:transform .5s var(--e);will-change:transform}.theatre video{transform:scale(.86)}
@@ -20,7 +20,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .rip{position:absolute;top:-10%;bottom:-10%;width:42%;background:#fff2;pointer-events:none;animation:rip .6s var(--e) forwards}@keyframes rip{from{transform:scale(.7);opacity:1}to{transform:scale(1.1);opacity:0}}
 #pop{position:absolute;z-index:4;right:10px;bottom:130px;min-width:230px;max-height:60%;overflow:auto;padding:8px;opacity:0;transform:translateY(16px) scale(.96);pointer-events:none;transition:transform .35s var(--e),opacity .25s}#pop.on{opacity:1;transform:none;pointer-events:auto}#pop button{display:flex;width:100%;justify-content:space-between}
 #drawer{position:absolute;z-index:5;top:8px;bottom:8px;right:8px;width:min(330px,86%);padding:12px;overflow:auto;transform:translateX(110%);transition:transform .5s var(--e)}#drawer.on{transform:none}
-.it{display:flex;align-items:center;gap:6px;border-radius:12px;padding:4px}.it.cur{background:#ff9f0a40}.it span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;padding:10px 0}.grip{touch-action:none;cursor:grab}
+.it{display:flex;align-items:center;gap:6px;border-radius:12px;padding:4px}.it.cur{background:#ffffff26}.it span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;padding:10px 0}.grip{touch-action:none;cursor:grab}
 #empty{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}#empty[hidden],[hidden]{display:none!important}#empty label{background:var(--a);color:#000;font-weight:700;padding:0 22px}input[type=url]{width:min(420px,100%);padding:12px 14px;border-radius:12px;border:1px solid #fff3;background:#111;color:#fff}
 @media(max-width:600px){#vol,.wideonly{display:none}}[data-a=more] svg{stroke-width:3.4}#dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 body.fit:not(.idle) video{transform:translateY(var(--ty)) scale(var(--s))}
