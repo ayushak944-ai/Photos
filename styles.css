@@ -114,3 +114,4 @@ header{position:absolute;left:0;right:0;top:0;z-index:3;background:linear-gradie
 #vbar>div{position:relative;flex:1;height:44px;display:flex;border-radius:8px;overflow:hidden;background:var(--line);touch-action:none}#vbar canvas{flex:1;min-width:0;height:44px}#vbar i{position:absolute;left:0;top:0;width:3px;height:100%;background:#fff;box-shadow:0 0 4px #000}
 #sheet{bottom:110px}
 #cards .util svg{margin:0}
+header{position:relative;background:var(--bg);pointer-events:auto;flex-shrink:0}main{position:relative;padding-top:0!important}.dlg{background:#000}
