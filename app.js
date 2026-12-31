@@ -878,7 +878,7 @@ const o6=open;open=function(i,from,scrub){
   o6(i,from,scrub);if(!from||cur<0||!list[cur].type.startsWith('video'))return;
   player(cur);
 };
-const about=el('button','Version 28',async()=>{const s=await navigator.storage?.estimate?.();note(s?`Version 28 · ${(s.usage/1e9).toFixed(2)} GB used`:'Version 28')});
+const about=el('button','Version 29',async()=>{const s=await navigator.storage?.estimate?.();note(s?`Version 29 · ${(s.usage/1e9).toFixed(2)} GB used`:'Version 29')});
 $('#menu').append(about);
 
 ;
@@ -1307,7 +1307,7 @@ $('#menu').append(el('button','Speed check',async()=>{
   open(img);await wait(1500);const zoom=await run(i=>{scale=1+(i<45?i:90-i)/20;paintZoom()});scale=1;px=py=0;paintZoom();
   await editor('Adjust');await wait(800);const box=$('.ed'),d=box.querySelector('.ruler');box.querySelector('.rail button:nth-child(2)').click();d.dispatchEvent(new Event('pointerdown'));
   const edit=await run(i=>{d.value=i%40+5;d.dispatchEvent(new Event('input'))});box.end();close();
-  ask(`Speed check, version 28\n${list.length} items\nScroll: ${scroll}\nSwipe: ${swipe}\nZoom: ${zoom}\nEdit: ${edit}`);
+  ask(`Speed check, version 29\n${list.length} items\nScroll: ${scroll}\nSwipe: ${swipe}\nZoom: ${zoom}\nEdit: ${edit}`);
 }));
 ;
 function ruler(){
@@ -1360,7 +1360,7 @@ let lastTab='';
 const r28=refresh;refresh=()=>{
   r28();const c=$('#cards');document.querySelectorAll('#batch button').forEach(b=>{if(!b.querySelector('svg'))b.innerHTML=svg(IC[b.dataset.a])+`<span>${b.textContent}</span>`});
   c.classList.remove('chips');
-  if(tab==='col'&&!folder){const util=[],mine=[];for(const b of[...c.querySelectorAll('button')]){const n=b.querySelector('span').textContent;if(IC[n]){b.classList.add('row');b.querySelector('img')?.remove();b.insertAdjacentHTML('afterbegin',svg(IC[n]));util.push(b)}else mine.push(b)}c.replaceChildren(el('h3','My Albums'),...mine,el('h3','Utilities'),...util)}
+  if(tab==='col'&&!folder){const util=[],mine=[];for(const b of[...c.querySelectorAll('button')]){const n=b.querySelector('span').textContent;if(IC[n]){b.classList.add('util');b.querySelector('img')?.remove();b.insertAdjacentHTML('afterbegin',svg(IC[n]));util.push(b)}else mine.push(b)}c.replaceChildren(el('h3','My Albums'),...mine,el('h3','Utilities'),...util)}
   if(tab==='find'&&!$('#q').value.trim()){const live=all.filter(p=>!p.deletedAt&&!p.hidden),words=new Set(['Videos','Favorites','Screenshots','Documents',...[...live].sort((a,b)=>b.date-a.date).map(p=>month(p.date)).slice(0,400),...live.flatMap(p=>p.albums)]);
     c.classList.add('chips');c.replaceChildren(el('h3','Suggestions'),...[...words].slice(0,14).map(w=>el('button',w,()=>{$('#q').value=w==='Videos'?'video':w==='Favorites'?'favorite':w;refresh()})));list=[];layout(false);$('#empty').hidden=true}
   $('#scroll').style.paddingTop=$('header').offsetHeight+'px';
@@ -1395,3 +1395,5 @@ async function strip28(p){
 }
 const o28=open;open=function(i,from,scrub2){o28(i,from,scrub2);if(cur<0)return;const p=list[cur],v=p.type.startsWith('video');vbar.hidden=!v;strip.hidden=v;if(v){frames.replaceChildren(head28);shown28='';requestAnimationFrame(tick28);setTimeout(()=>cur>=0&&list[cur]===p&&!$('.vp')&&strip28(p),600)}};
 refresh();
+
+;mark20.innerHTML=svg('M4 20l4-1 11-11-3-3L5 16zM14 7l3 3');
