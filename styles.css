@@ -115,3 +115,4 @@ header{position:absolute;left:0;right:0;top:0;z-index:3;background:linear-gradie
 #sheet{bottom:110px}
 #cards .util svg{margin:0}
 header{position:relative;background:var(--bg);pointer-events:auto;flex-shrink:0}main{position:relative;padding-top:0!important}.dlg{background:#000}
+.dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;background:#ffd60a66;pointer-events:none}.ed .h button svg{width:28px;height:28px}
